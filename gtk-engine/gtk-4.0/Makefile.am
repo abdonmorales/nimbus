@@ -19,4 +19,7 @@ install-data-local:
 	  (cd $(DESTDIR)$(lightthemedir) && ln -fs ../../$(PACKAGE)/gtk-4.0/$$i .)  \
 	done
 
-EXTRA_DIST = $(theme_DATA)
+# adwaita-nimbus.css is not a theme sheet - it is the user override that
+# recolours libadwaita apps (install as ~/.config/gtk-4.0/gtk.css). Ship it
+# in the tarball but do not symlink it into the theme dir.
+EXTRA_DIST = $(theme_DATA) adwaita-nimbus.css

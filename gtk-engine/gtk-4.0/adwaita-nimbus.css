@@ -1,0 +1,111 @@
+/*
+ * adwaita-nimbus.css - make libadwaita (GTK4/GNOME) apps wear Nimbus
+ * ===================================================================
+ *
+ * libadwaita apps (GNOME Files, Text Editor, Calculator, most GNOME 42+
+ * apps) deliberately ignore the GTK theme, so `GTK_THEME=nimbus` and the
+ * gtk-theme-name setting do NOT affect them. libadwaita IS, however,
+ * officially recolourable: it exposes a set of named colours that an app -
+ * or the user - may redefine. This sheet redefines those named colours to
+ * the Nimbus palette and layers the Aqua throb on top. It intentionally
+ * does NOT @import the full Nimbus widget sheet: replacing libadwaita's
+ * structural CSS wholesale fights the toolkit and breaks layouts. Recolour
+ * + the throb is the clean, supported surface.
+ *
+ * INSTALL (per user):
+ *     mkdir -p ~/.config/gtk-4.0
+ *     cp adwaita-nimbus.css ~/.config/gtk-4.0/gtk.css
+ *   (GTK4 always loads ~/.config/gtk-4.0/gtk.css on top of every app,
+ *    libadwaita included, so this reaches apps the theme cannot.)
+ *
+ * If you already keep a ~/.config/gtk-4.0/gtk.css, append this instead of
+ * overwriting, or @import it from there.
+ *
+ * NOTE: this forces the LIGHT Nimbus palette regardless of an app's
+ * light/dark preference (classic Nimbus is a light theme). A dark-aware
+ * variant would scope these under the libadwaita dark condition; see the
+ * gtk-4.0 README.
+ */
+
+/* ---- Nimbus palette -> libadwaita named colours ---- */
+
+/* accent (Nimbus selection blue #39698a). accent_color is the standalone
+ * text/link accent, nudged darker so it stays legible on the light window. */
+@define-color accent_bg_color #39698a;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color    #2e5975;
+
+/* destructive / status, taken from the Nimbus palette */
+@define-color destructive_bg_color #cc0000;
+@define-color destructive_fg_color #ffffff;
+@define-color destructive_color    #cc0000;
+@define-color success_color #53a93f;
+@define-color warning_color #f57900;
+@define-color error_color   #cc0000;
+
+/* window / view / dialog surfaces */
+@define-color window_bg_color #e8e9ed;
+@define-color window_fg_color #000000;
+@define-color view_bg_color   #ffffff;
+@define-color view_fg_color   #000000;
+@define-color dialog_bg_color #e8e9ed;
+@define-color dialog_fg_color #000000;
+
+/* header bars */
+@define-color headerbar_bg_color       #e8e9ed;
+@define-color headerbar_fg_color       #000000;
+@define-color headerbar_border_color   rgba(0, 0, 0, 0.15);
+@define-color headerbar_backdrop_color #e4e4e4;
+@define-color headerbar_shade_color    rgba(0, 0, 0, 0.12);
+
+/* cards, popovers, sidebars, thumbnails */
+@define-color card_bg_color    #ffffff;
+@define-color card_fg_color    #000000;
+@define-color card_shade_color rgba(0, 0, 0, 0.10);
+@define-color popover_bg_color #f0f1f3;
+@define-color popover_fg_color #000000;
+@define-color sidebar_bg_color       #dfe1e6;
+@define-color sidebar_fg_color       #000000;
+@define-color sidebar_backdrop_color #d5d8dd;
+@define-color sidebar_shade_color    rgba(0, 0, 0, 0.10);
+@define-color secondary_sidebar_bg_color #e3e5e8;
+@define-color secondary_sidebar_fg_color #000000;
+@define-color thumbnail_bg_color #ffffff;
+@define-color thumbnail_fg_color #000000;
+
+/* misc libadwaita helpers */
+@define-color shade_color            rgba(0, 0, 0, 0.16);
+@define-color scrollbar_outline_color #ffffff;
+
+/* ---- the Aqua throb, carried into libadwaita apps ----
+ * Same keyframes as the Nimbus GTK4 sheet, anchored to #39698a: the halo is
+ * exactly that colour with only its alpha pulsing, the fill breathes one
+ * shade step. libadwaita's suggested-action / default buttons already use
+ * @accent_bg_color (now Nimbus blue), so we only add the breathing. */
+@keyframes nimbus-default-pulse {
+    0%, 100% {
+        background-color: @accent_bg_color;
+        box-shadow: 0 0 4px 0 alpha(@accent_bg_color, 0.40),
+                    0 0 1px 0 alpha(@accent_bg_color, 0.65);
+    }
+    50% {
+        background-color: shade(@accent_bg_color, 1.15);
+        box-shadow: 0 0 10px 2px alpha(@accent_bg_color, 0.90),
+                    0 0 3px 0 @accent_bg_color;
+    }
+}
+
+button.suggested-action,
+button.default {
+    animation: nimbus-default-pulse 2s ease-in-out infinite;
+}
+
+/* direct feedback stops the pulse, matching the theme's behaviour */
+button.suggested-action:hover,
+button.suggested-action:active,
+button.suggested-action:disabled,
+button.default:hover,
+button.default:active,
+button.default:disabled {
+    animation: none;
+}
