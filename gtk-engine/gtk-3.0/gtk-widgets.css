@@ -282,6 +282,74 @@ button:checked:disabled {
     background-color: mix(@theme_bg_color, @theme_selected_bg_color, 0.2);
 }
 
+/* default button (the one activated by Enter in a dialog) - Nimbus-blue
+ * infill that gently pulses/breathes, Aqua-style, so the default/selection
+ * button is obvious. Everything is anchored to the palette's own selection
+ * blue (@theme_selected_bg_color = #39698a): the halo is exactly that colour
+ * with only its alpha pulsing, and the fill breathes just one shade step so it
+ * stays inside the Nimbus blue family. The static box-shadow on button:default
+ * is the fallback shown when gtk-enable-animations is off. */
+@keyframes nimbus-default-pulse {
+    0%, 100% {
+        background-color: @theme_selected_bg_color;
+        box-shadow: 0 0 4px 0 alpha(@theme_selected_bg_color, 0.40),
+                    0 0 1px 0 alpha(@theme_selected_bg_color, 0.65),
+                    inset 0 1px 0 0 alpha(white, 0.28),
+                    inset 0 8px 6px -4px alpha(white, 0.16),
+                    inset 0 -3px 4px 0 alpha(black, 0.14);
+    }
+    50% {
+        background-color: shade(@theme_selected_bg_color, 1.15);
+        box-shadow: 0 0 10px 2px alpha(@theme_selected_bg_color, 0.90),
+                    0 0 3px 0 @theme_selected_bg_color,
+                    inset 0 1px 0 0 alpha(white, 0.38),
+                    inset 0 8px 6px -4px alpha(white, 0.26),
+                    inset 0 -3px 4px 0 alpha(black, 0.14);
+    }
+}
+
+button:default {
+    border-color: shade(@theme_selected_bg_color, 0.85);
+    background-color: @theme_selected_bg_color;
+    background-image: none;
+    color: @theme_selected_fg_color;
+    box-shadow: 0 0 6px 1px alpha(@theme_selected_bg_color, 0.80),
+                0 0 2px 0 alpha(@theme_selected_bg_color, 0.90),
+                inset 0 1px 0 0 alpha(white, 0.30),
+                inset 0 8px 6px -4px alpha(white, 0.20),
+                inset 0 -3px 4px 0 alpha(black, 0.14);
+    animation: nimbus-default-pulse 2s ease-in-out infinite;
+}
+
+/* hovering or pressing stops the throb and gives direct feedback */
+button:default:hover {
+    animation: none;
+    border-color: shade(@theme_selected_bg_color, 0.8);
+    background-color: shade(@theme_selected_bg_color, 1.15);
+    box-shadow: 0 0 9px 2px alpha(@theme_selected_bg_color, 0.95),
+                0 0 3px 0 @theme_selected_bg_color,
+                inset 0 1px 0 0 alpha(white, 0.4),
+                inset 0 8px 6px -4px alpha(white, 0.28),
+                inset 0 -3px 4px 0 alpha(black, 0.14);
+}
+
+button:default:active,
+button:default:checked:active {
+    animation: none;
+    border-color: shade(@theme_selected_bg_color, 0.9);
+    background-color: shade(@theme_selected_bg_color, 1.0);
+    box-shadow: 0 0 5px 1px alpha(@theme_selected_bg_color, 0.7),
+                inset 0 2px 3px 0 alpha(black, 0.28);
+}
+
+button:default:disabled {
+    animation: none;
+    border-color: shade(@theme_bg_color, 0.9);
+    background-color: mix(@theme_bg_color, @theme_selected_bg_color, 0.25);
+    color: alpha(@theme_selected_fg_color, 0.7);
+    box-shadow: none;
+}
+
 /* flat button */
 button.flat {
     padding: 3px 4px;
@@ -3153,15 +3221,25 @@ progressbar.osd progress {
     background-color: shade(@theme_selected_bg_color, 1.18);
     background-image: none;
     color: mix(@theme_selected_fg_color, @theme_selected_bg_color, 0.1);
+    box-shadow: 0 0 6px 1px alpha(@theme_selected_bg_color, 0.85),
+                0 0 2px 0 alpha(@theme_selected_bg_color, 0.95),
+                inset 0 1px 0 0 alpha(white, 0.3);
+    /* same Aqua throb as button:default, so a button that is both stays in sync */
+    animation: nimbus-default-pulse 2s ease-in-out infinite;
 }
 
 .suggested-action button:hover {
+    animation: none;
     border-color: shade(@theme_selected_bg_color, 0.8);
     background-color: shade(@theme_selected_bg_color, 1.20);
     background-image: none;
+    box-shadow: 0 0 9px 2px alpha(@theme_selected_bg_color, 0.95),
+                0 0 3px 0 @theme_selected_bg_color,
+                inset 0 1px 0 0 alpha(white, 0.35);
 }
 
 .suggested-action button:active {
+    animation: none;
     border-color: shade(@theme_selected_bg_color, 0.9);
     background-color: shade(@theme_selected_bg_color, 1.05);
     background-image: none;
