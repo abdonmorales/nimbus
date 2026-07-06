@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Autotools / build artifacts
+Makefile
+Makefile.in
+/config.h
+/config.h.in
+/config.log
+/config.status
+/configure
+/aclocal.m4
+/autom4te.cache/
+/libtool
+/stamp-h1
+.deps/
+.libs/
+*.o
+*.lo
+*.la
+*.so
+
+# Generated theme files (built from *.theme.in)
+/index.theme
+/dark-index.theme
+/light-index.theme
+
+# intltool generated
+intltool-extract
+intltool-extract.in
+intltool-merge
+intltool-merge.in
+intltool-update
+intltool-update.in
+/po/*.gmo
+/po/*.mo
+/po/stamp-it
+/po/.intltool-merge-cache*
