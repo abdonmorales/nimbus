@@ -1,0 +1,150 @@
+Nimbus - GTK4 port
+==================
+
+This directory is the GTK4 port of the Nimbus theme, derived from the GTK3
+sheets in ../gtk-3.0/. The palette, the widget look, and - most importantly -
+the "Aqua throb" default button are carried over faithfully. GTK4 keeps the
+same background / border / box-shadow / gradient model and the same
+@keyframes / animation / @define-color / shade() / mix() / alpha() functions,
+so most of the CSS ports 1:1; only the pieces listed below needed real work.
+
+Files
+-----
+  gtk.css                 entry point: full @define-color palette (verbatim
+                          from gtk-3.0/gtk.css) + @import of the two sheets
+                          below. The per-app @imports (apps/*.css) are NOT
+                          pulled in (see "Dropped").
+  gtk-widgets.css         the ported core widget styling.
+  gtk-widgets-assets.css  the asset-backed check / radio indicators.
+  assets/                 PNG assets, copied unchanged from gtk-3.0/assets/.
+  settings.ini            GTK4-trimmed settings (see below).
+  thumbnail.png           theme preview, copied unchanged.
+  Makefile.am, assets/Makefile.am   autotools wiring (mirror of gtk-3.0).
+
+The Aqua throb (the headline feature)
+-------------------------------------
+The default button (the one Enter activates in a dialog) keeps its accent-blue
+infill that gently breathes like the classic macOS Aqua default button. It
+ported almost verbatim:
+  * @keyframes nimbus-default-pulse is byte-for-byte identical to GTK3.
+  * 2s ease-in-out infinite animation.
+  * Everything stays anchored to the palette blue #39698a
+    (@theme_selected_bg_color): the outer glow halo is EXACTLY that colour with
+    only its alpha pulsing (0.40 -> 0.90), and the fill breathes just one shade
+    step (@theme_selected_bg_color -> shade(@theme_selected_bg_color, 1.15)).
+    No off-palette bright blues were introduced.
+  * The static box-shadow on the base rule is the fallback shown when
+    gtk-enable-animations is off; :hover, :active and :disabled all stop the
+    throb.
+
+The ONE substantive change is the selector, which is the whole point of the
+port: GTK4 flags these buttons with STYLE CLASSES, not pseudo-classes.
+  * default button       ->  button.default        (GTK4 truth)
+  * suggested action     ->  button.suggested-action
+  * destructive action   ->  button.destructive-action
+The throb is applied to both button.default AND button.suggested-action, which
+share the same keyframes so a button that is both stays in sync. The old GTK3
+spellings (button:default, .suggested-action button, .destructive-action
+button) are kept alongside the GTK4 class selectors for robustness - they are
+harmless where GTK4 does not emit them.
+
+GTK4 differences handled
+------------------------
+  * Style classes for special buttons (default/suggested/destructive) - see
+    above.
+  * Legacy engine properties removed by GTK4: the whole GTK3 `*` block of
+    -GtkRange-*, -GtkScrollbar-*, -GtkScrolledwindow-*, -GtkToolbutton-*,
+    -GtkTreeview-*, plus -GtkWidget-window-dragging and -GtkToolbar-* scattered
+    through the sheet, are all dropped (these metrics are no longer themeable
+    through CSS in GTK4).
+  * -gtk-icon-effect -> -gtk-icon-filter: GTK4 renamed the property and it now
+    takes a filter function, so `dim` became opacity(0.55) and `highlight`
+    became brightness(1.2).
+  * -gtk-gradient(radial, ...) legacy syntax was removed -> the overscroll glow
+    (overshoot.*) is rewritten with the standard radial-gradient() function.
+    While there, the off-palette rgba(64,128,251) glow was moved onto the
+    Nimbus blue #39698a (rgba(57,105,138,...)).
+  * -gtk-scaled() removed -> plain url() in gtk-widgets-assets.css (HiDPI now
+    uses @2 asset variants / automatic scaling).
+  * -gtk-icon-shadow removed -> dropped from the menuitem check/radio rules.
+  * Capitalised GtkFoo type selectors are gone -> element names:
+    GtkDrawingArea->drawingarea, GtkViewport->viewport, GtkGrid->grid.
+  * Menus: the classic GtkMenu/GtkMenuItem are gone. Menus are now popover.menu
+    populated with `modelbutton` rows, and menubars are GtkPopoverMenuBar
+    (`menubar` with `item` children). The Nimbus menu colours are applied
+    through popover / popover.menu / modelbutton (and `menubar > item` next to
+    the legacy `menubar > menuitem`).
+
+Dropped / not ported (and why)
+------------------------------
+  * apps/*.css (unity, budgie, mate, libreoffice, gnome-terminal,
+    gnome-flashback, desktop): desktop-shell / GTK3-app specific, and there is
+    typically no MATE-on-GTK4; out of scope for a core-widget port. gtk.css
+    therefore does not @import them.
+  * Legacy GtkHTML / GtkAssistant sidebar rules: GtkHTML is long dead and the
+    capitalised selectors do not resolve in GTK4; dropped.
+  * The `.selection-mode ... toolbutton` variants and the linked-button TODO
+    from GTK3 were folded down (GtkToolButton is gone in GTK4).
+
+Stubbed / TODO
+--------------
+  * See the TODO comment at the very end of gtk-widgets.css: menubar/legacy
+    menu polish, path-bar slider buttons, OSD scale/entry, and the touch
+    text-selection bubbles are not ported yet (desktop-shell specific).
+  * button.flat got a minimal explicit definition (GTK3 relied on a longer
+    flat-button block that was mostly toolbar/relief glue).
+
+Correctness uncertainties (please verify on a real GTK4 build)
+--------------------------------------------------------------
+  * check / radio via -gtk-icon-source: Nimbus feeds a FULL pixmap (the whole
+    indicator, not just the checkmark) through -gtk-icon-source on the `check`
+    / `radio` nodes. GTK4 still names those nodes `check` and `radio` and still
+    supports -gtk-icon-source, but GTK4's default check/radio draw a themed
+    background under the icon; the assets may need min-width/min-height pinning
+    or a `background: none` on the node if the Nimbus PNGs end up double-drawn.
+    If they look wrong, this is the first place to look.
+  * -gtk-icontheme("...") is assumed still valid in GTK4 (used for expander /
+    scrollbar / menu arrows). It is - but confirm the symbolic icon names
+    resolve in your icon theme.
+  * GtkTreeView is deprecated in GTK4 4.10 (still functional). treeview.view /
+    row selectors are kept; a future pass could re-target GtkColumnView
+    (columnview / listview / gridview) nodes. A gridview child:selected rule was
+    added as a start.
+  * scrollbar border-image slider: GtkScrollbar has no stepper buttons by
+    default in GTK4; the button rules are harmless no-ops there.
+
+How to TEST
+-----------
+Drop this directory in as a user theme and run the GTK4 widget factory:
+
+    mkdir -p ~/.themes/nimbus/gtk-4.0
+    cp -r * ~/.themes/nimbus/gtk-4.0/
+    GTK_THEME=nimbus gtk4-widget-factory
+
+Or, if the theme is installed system-wide (see autotools wiring below):
+
+    GTK_THEME=nimbus gtk4-widget-factory
+
+Things to eyeball: on page 1 of gtk4-widget-factory the "default"/suggested
+buttons should show the breathing blue Aqua throb; hovering one should stop the
+pulse and brighten it. Check entries, checkboxes/radios, the switch, scales,
+progress bars, the scrollbars in the sidebar, and menus/popovers.
+
+Autotools wiring (NOT applied here - do it in the top-level build)
+------------------------------------------------------------------
+To build & install gtk-4.0, two edits are needed outside this directory:
+
+1. In configure.ac, inside the AC_OUTPUT([ ... ]) list, add these two lines
+   (next to the existing gtk-3.0 ones):
+
+       gtk-engine/gtk-4.0/Makefile
+       gtk-engine/gtk-4.0/assets/Makefile
+
+   (There is no apps/ subdir for gtk-4.0, so no apps Makefile line.)
+
+2. In gtk-engine/Makefile.am, add gtk-4.0 to SUBDIRS:
+
+       SUBDIRS = gtk-2.0 gtk-3.0 gtk-4.0 images
+
+After that: re-run autoreconf / ./configure and `make install` will install
+gtk-4.0 (and its dark-/light- symlinks) alongside gtk-3.0.
