@@ -1,0 +1,139 @@
+/*
+ * adwaita-nimbus-dark.css - DARK Nimbus for libadwaita (GTK4/GNOME) apps
+ * ======================================================================
+ *
+ * The dark companion to adwaita-nimbus.css. Same idea - remap libadwaita's
+ * named colours + match key widget shapes + carry the Aqua throb - but using
+ * the authentic DARK Nimbus palette, a deep navy blue (window #2a3d69, light
+ * blue text, #39698a selection) taken from the theme's dark-gtkrc.
+ *
+ * WHY A SEPARATE FILE: @define-color is global and GTK4 CSS has no
+ * prefers-color-scheme, so one file cannot recolour backgrounds per mode.
+ * Install this one as ~/.config/gtk-4.0/gtk.css for a DARK session, and
+ * adwaita-nimbus.css for a LIGHT session. Have the desktop switch the symlink
+ * when the session's colour-scheme changes (see the gtk-4.0 README).
+ *
+ * INSTALL (dark session):
+ *     mkdir -p ~/.config/gtk-4.0
+ *     cp adwaita-nimbus-dark.css ~/.config/gtk-4.0/gtk.css
+ *
+ * Also tell libadwaita apps to prefer dark so their own dark-only assets line
+ * up, e.g.:
+ *     gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+ */
+
+/* ---- DARK Nimbus palette -> libadwaita named colours ---- */
+
+/* accent stays the Nimbus selection blue #39698a; accent_color (standalone
+ * text/link) is lightened so it reads on the navy ground. */
+@define-color accent_bg_color #39698a;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color    #8fbde0;
+
+@define-color destructive_bg_color #cc0000;
+@define-color destructive_fg_color #ffffff;
+@define-color destructive_color    #ff6f6f;
+@define-color success_color #7fd06a;
+@define-color warning_color #ffb454;
+@define-color error_color   #ff6f6f;
+
+@define-color window_bg_color #2a3d69;
+@define-color window_fg_color #e8eef7;
+@define-color view_bg_color   #233254;
+@define-color view_fg_color   #e8eef7;
+@define-color dialog_bg_color #2a3d69;
+@define-color dialog_fg_color #e8eef7;
+
+@define-color headerbar_bg_color       #233254;
+@define-color headerbar_fg_color       #e8eef7;
+@define-color headerbar_border_color   rgba(0, 0, 0, 0.40);
+@define-color headerbar_backdrop_color #1f2d4d;
+@define-color headerbar_shade_color    rgba(0, 0, 0, 0.36);
+
+@define-color card_bg_color    #2f4574;
+@define-color card_fg_color    #e8eef7;
+@define-color card_shade_color rgba(0, 0, 0, 0.36);
+@define-color popover_bg_color #2f4574;
+@define-color popover_fg_color #e8eef7;
+@define-color sidebar_bg_color       #233254;
+@define-color sidebar_fg_color       #e8eef7;
+@define-color sidebar_backdrop_color #1f2d4d;
+@define-color sidebar_shade_color    rgba(0, 0, 0, 0.36);
+@define-color secondary_sidebar_bg_color #263a63;
+@define-color secondary_sidebar_fg_color #e8eef7;
+@define-color thumbnail_bg_color #2f4574;
+@define-color thumbnail_fg_color #e8eef7;
+
+@define-color shade_color             rgba(0, 0, 0, 0.36);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);
+
+/* Nimbus button top-light gloss. On the dark navy ground pure white is too
+ * hot, so the gloss is a soft light-blue at low alpha; the structural rules
+ * below are identical to the light file and adapt through this token. */
+@define-color nimbus_button_gloss #9fb8e0;
+
+/* ==== structural matching (identical logic to the light file) ========= */
+
+button:not(.flat):not(.pill):not(.circular):not(.osd):not(.suggested-action):not(.destructive-action):not(.toggle):not(.image-button.flat) {
+    border-radius: 5px;
+    border-width: 1px;
+    border-style: solid;
+    border-top-color: shade(@window_bg_color, 1.35);
+    border-left-color: shade(@window_bg_color, 1.25);
+    border-right-color: shade(@window_bg_color, 1.25);
+    border-bottom-color: shade(@window_bg_color, 0.70);
+    background-color: @window_bg_color;
+    background-image: none;
+    color: @window_fg_color;
+    box-shadow: inset 0 -3px 4px 0 alpha(@nimbus_button_gloss, 0.22),
+                inset 0 1px 0 0 alpha(@nimbus_button_gloss, 0.30),
+                inset 0 8px 4px 0 alpha(@nimbus_button_gloss, 0.14);
+}
+
+button:not(.flat):not(.pill):not(.circular):not(.osd):not(.suggested-action):not(.destructive-action):not(.toggle):not(.image-button.flat):hover {
+    border-bottom-color: shade(@window_bg_color, 0.60);
+    box-shadow: inset 0 -9px 4px 0 alpha(@nimbus_button_gloss, 0.28),
+                inset 0 1px 0 0 alpha(@nimbus_button_gloss, 0.34),
+                inset 0 8px 4px 0 alpha(@nimbus_button_gloss, 0.12);
+}
+
+button:not(.flat):not(.pill):not(.circular):not(.osd):not(.suggested-action):not(.destructive-action):not(.toggle):not(.image-button.flat):active,
+button:not(.flat):not(.pill):not(.circular):not(.osd):not(.suggested-action):not(.destructive-action):checked {
+    background-color: shade(@window_bg_color, 0.82);
+    border-top-color: shade(@window_bg_color, 0.90);
+    box-shadow: inset 0 2px 3px 0 alpha(@shade_color, 1.0);
+}
+
+entry,
+spinbutton,
+spinbutton entry {
+    border-radius: 3px;
+}
+
+/* ==== the Aqua throb ================================================== */
+@keyframes nimbus-default-pulse {
+    0%, 100% {
+        background-color: @accent_bg_color;
+        box-shadow: 0 0 4px 0 alpha(@accent_bg_color, 0.40),
+                    0 0 1px 0 alpha(@accent_bg_color, 0.65);
+    }
+    50% {
+        background-color: shade(@accent_bg_color, 1.15);
+        box-shadow: 0 0 10px 2px alpha(@accent_bg_color, 0.90),
+                    0 0 3px 0 @accent_bg_color;
+    }
+}
+
+button.suggested-action,
+button.default {
+    animation: nimbus-default-pulse 2s ease-in-out infinite;
+}
+
+button.suggested-action:hover,
+button.suggested-action:active,
+button.suggested-action:disabled,
+button.default:hover,
+button.default:active,
+button.default:disabled {
+    animation: none;
+}

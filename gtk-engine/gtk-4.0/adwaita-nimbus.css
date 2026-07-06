@@ -1,41 +1,35 @@
 /*
- * adwaita-nimbus.css - make libadwaita (GTK4/GNOME) apps wear Nimbus
- * ===================================================================
+ * adwaita-nimbus.css - LIGHT Nimbus for libadwaita (GTK4/GNOME) apps
+ * ==================================================================
  *
- * libadwaita apps (GNOME Files, Text Editor, Calculator, most GNOME 42+
- * apps) deliberately ignore the GTK theme, so `GTK_THEME=nimbus` and the
- * gtk-theme-name setting do NOT affect them. libadwaita IS, however,
- * officially recolourable: it exposes a set of named colours that an app -
- * or the user - may redefine. This sheet redefines those named colours to
- * the Nimbus palette and layers the Aqua throb on top. It intentionally
- * does NOT @import the full Nimbus widget sheet: replacing libadwaita's
- * structural CSS wholesale fights the toolkit and breaks layouts. Recolour
- * + the throb is the clean, supported surface.
+ * libadwaita apps deliberately ignore the GTK theme, so GTK_THEME=nimbus and
+ * the gtk-theme-name setting do NOT reach them. libadwaita IS officially
+ * recolourable via its named colours, so this sheet:
+ *   1. remaps libadwaita's named colours to the LIGHT Nimbus palette;
+ *   2. matches the key Nimbus widget shapes (raised 5px buttons with the
+ *      top-lit gloss, squared entries); and
+ *   3. layers the Aqua throb on the suggested / default buttons.
+ * It does NOT @import the full Nimbus widget sheet - replacing libadwaita's
+ * structural CSS wholesale fights the toolkit and breaks layouts.
  *
- * INSTALL (per user):
+ * DARK-AWARE: @define-color is global and GTK4 CSS has no prefers-color-scheme,
+ * so a single file cannot recolour backgrounds per mode. Ship this file for a
+ * LIGHT session and adwaita-nimbus-dark.css for a DARK session, and let the
+ * session install the matching one as ~/.config/gtk-4.0/gtk.css (see README).
+ *
+ * INSTALL (light session):
  *     mkdir -p ~/.config/gtk-4.0
  *     cp adwaita-nimbus.css ~/.config/gtk-4.0/gtk.css
- *   (GTK4 always loads ~/.config/gtk-4.0/gtk.css on top of every app,
- *    libadwaita included, so this reaches apps the theme cannot.)
- *
- * If you already keep a ~/.config/gtk-4.0/gtk.css, append this instead of
- * overwriting, or @import it from there.
- *
- * NOTE: this forces the LIGHT Nimbus palette regardless of an app's
- * light/dark preference (classic Nimbus is a light theme). A dark-aware
- * variant would scope these under the libadwaita dark condition; see the
- * gtk-4.0 README.
  */
 
-/* ---- Nimbus palette -> libadwaita named colours ---- */
+/* ---- LIGHT Nimbus palette -> libadwaita named colours ---- */
 
-/* accent (Nimbus selection blue #39698a). accent_color is the standalone
- * text/link accent, nudged darker so it stays legible on the light window. */
+/* accent = Nimbus selection blue #39698a; accent_color (standalone text/link)
+ * nudged darker to stay legible on the light window. */
 @define-color accent_bg_color #39698a;
 @define-color accent_fg_color #ffffff;
 @define-color accent_color    #2e5975;
 
-/* destructive / status, taken from the Nimbus palette */
 @define-color destructive_bg_color #cc0000;
 @define-color destructive_fg_color #ffffff;
 @define-color destructive_color    #cc0000;
@@ -43,7 +37,6 @@
 @define-color warning_color #f57900;
 @define-color error_color   #cc0000;
 
-/* window / view / dialog surfaces */
 @define-color window_bg_color #e8e9ed;
 @define-color window_fg_color #000000;
 @define-color view_bg_color   #ffffff;
@@ -51,14 +44,12 @@
 @define-color dialog_bg_color #e8e9ed;
 @define-color dialog_fg_color #000000;
 
-/* header bars */
 @define-color headerbar_bg_color       #e8e9ed;
 @define-color headerbar_fg_color       #000000;
 @define-color headerbar_border_color   rgba(0, 0, 0, 0.15);
 @define-color headerbar_backdrop_color #e4e4e4;
 @define-color headerbar_shade_color    rgba(0, 0, 0, 0.12);
 
-/* cards, popovers, sidebars, thumbnails */
 @define-color card_bg_color    #ffffff;
 @define-color card_fg_color    #000000;
 @define-color card_shade_color rgba(0, 0, 0, 0.10);
@@ -73,15 +64,62 @@
 @define-color thumbnail_bg_color #ffffff;
 @define-color thumbnail_fg_color #000000;
 
-/* misc libadwaita helpers */
-@define-color shade_color            rgba(0, 0, 0, 0.16);
+@define-color shade_color             rgba(0, 0, 0, 0.16);
 @define-color scrollbar_outline_color #ffffff;
 
-/* ---- the Aqua throb, carried into libadwaita apps ----
- * Same keyframes as the Nimbus GTK4 sheet, anchored to #39698a: the halo is
- * exactly that colour with only its alpha pulsing, the fill breathes one
- * shade step. libadwaita's suggested-action / default buttons already use
- * @accent_bg_color (now Nimbus blue), so we only add the breathing. */
+/* Nimbus button top-light gloss. Pure white in the light palette; the dark
+ * file redefines this to a subtle blue so the same structural rules below
+ * work in both. */
+@define-color nimbus_button_gloss #ffffff;
+
+/* ==== structural matching (shared logic, palette-driven) ============== */
+
+/* Raised Nimbus buttons: 5px radius, shaded 1px border (dark at the bottom
+ * for the raised look), top-lit inset gloss. Scoped to leave libadwaita's
+ * flat / pill / circular / osd buttons and the coloured action buttons alone
+ * so headerbars and toolbars are not turned into a wall of raised buttons. */
+button:not(.flat):not(.pill):not(.circular):not(.osd):not(.suggested-action):not(.destructive-action):not(.toggle):not(.image-button.flat) {
+    border-radius: 5px;
+    border-width: 1px;
+    border-style: solid;
+    border-top-color: shade(@window_bg_color, 0.80);
+    border-left-color: shade(@window_bg_color, 0.75);
+    border-right-color: shade(@window_bg_color, 0.75);
+    border-bottom-color: shade(@window_bg_color, 0.50);
+    background-color: @window_bg_color;
+    background-image: none;
+    color: @window_fg_color;
+    box-shadow: inset 0 -3px 4px 0 alpha(@nimbus_button_gloss, 0.55),
+                inset 0 1px 0 0 alpha(@nimbus_button_gloss, 0.60),
+                inset 0 8px 4px 0 alpha(@nimbus_button_gloss, 0.40);
+}
+
+button:not(.flat):not(.pill):not(.circular):not(.osd):not(.suggested-action):not(.destructive-action):not(.toggle):not(.image-button.flat):hover {
+    border-bottom-color: shade(@window_bg_color, 0.40);
+    box-shadow: inset 0 -9px 4px 0 alpha(@nimbus_button_gloss, 0.70),
+                inset 0 1px 0 0 alpha(@nimbus_button_gloss, 0.65),
+                inset 0 8px 4px 0 alpha(@nimbus_button_gloss, 0.35);
+}
+
+button:not(.flat):not(.pill):not(.circular):not(.osd):not(.suggested-action):not(.destructive-action):not(.toggle):not(.image-button.flat):active,
+button:not(.flat):not(.pill):not(.circular):not(.osd):not(.suggested-action):not(.destructive-action):checked {
+    background-color: shade(@window_bg_color, 0.92);
+    border-top-color: shade(@window_bg_color, 0.55);
+    box-shadow: inset 0 2px 3px 0 alpha(@shade_color, 1.0);
+}
+
+/* Squared Nimbus entries: Nimbus entries are essentially square; pull
+ * libadwaita's rounded entries in to a small radius as a structural nod. */
+entry,
+spinbutton,
+spinbutton entry {
+    border-radius: 3px;
+}
+
+/* ==== the Aqua throb, carried into libadwaita ======================== *
+ * Same keyframes as the Nimbus GTK4 sheet, anchored to the accent (Nimbus
+ * blue): the halo is exactly that colour with only its alpha pulsing, and the
+ * fill breathes one shade step. */
 @keyframes nimbus-default-pulse {
     0%, 100% {
         background-color: @accent_bg_color;
@@ -100,7 +138,6 @@ button.default {
     animation: nimbus-default-pulse 2s ease-in-out infinite;
 }
 
-/* direct feedback stops the pulse, matching the theme's behaviour */
 button.suggested-action:hover,
 button.suggested-action:active,
 button.suggested-action:disabled,

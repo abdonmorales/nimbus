@@ -130,6 +130,46 @@ buttons should show the breathing blue Aqua throb; hovering one should stop the
 pulse and brighten it. Check entries, checkboxes/radios, the switch, scales,
 progress bars, the scrollbars in the sidebar, and menus/popovers.
 
+libadwaita apps (GNOME / GTK4) - recolour, not theme
+----------------------------------------------------
+libadwaita apps (GNOME Files, Text Editor, Calculator, most GNOME 42+ apps)
+deliberately ignore the GTK theme, so the gtk-4.0 sheet above and
+GTK_THEME=nimbus do NOT affect them. libadwaita is officially *recolourable*
+via its named colours, though, so three extra files handle that surface:
+
+  adwaita-nimbus.css        LIGHT Nimbus recolour + widget-shape match + throb
+  adwaita-nimbus-dark.css   DARK  Nimbus (deep navy, from dark-gtkrc), likewise
+  nimbus-adwaita-switch.sh  points ~/.config/gtk-4.0/gtk.css at the right one
+
+They remap libadwaita's named colours to the Nimbus palette, pull the key
+widget shapes toward Nimbus (raised 5px buttons with the top-lit gloss, squared
+entries - buttons are scoped to leave flat/pill/circular/osd buttons alone so
+headerbars are not wrecked), and carry the Aqua throb onto the suggested /
+default buttons. They intentionally do NOT @import the full widget sheet:
+replacing libadwaita's structural CSS wholesale fights the toolkit.
+
+Why two files: @define-color is global and GTK4 CSS has no
+prefers-color-scheme, so one file cannot recolour backgrounds per mode. Install
+the one matching the session:
+
+    mkdir -p ~/.config/gtk-4.0
+    cp adwaita-nimbus.css       ~/.config/gtk-4.0/gtk.css   # light session
+    # or
+    cp adwaita-nimbus-dark.css  ~/.config/gtk-4.0/gtk.css   # dark session
+
+To switch automatically with the desktop's colour-scheme, run the helper (it
+symlinks the right file; --watch keeps it in sync live), e.g. from session
+startup:
+
+    NIMBUS_ADWAITA_DIR=/usr/share/themes/nimbus/gtk-4.0 \
+        nimbus-adwaita-switch.sh --watch &
+
+Caveats: this is a *recolour*, not a full reskin - libadwaita keeps its own
+widget structure where the shape rules above do not reach, and the dark palette
+pairs best with `gsettings set org.gnome.desktop.interface color-scheme
+prefer-dark`. The button-scope exclusions are the fragile part; if some
+libadwaita button looks wrong, adjust the :not(...) list.
+
 Autotools wiring (NOT applied here - do it in the top-level build)
 ------------------------------------------------------------------
 To build & install gtk-4.0, two edits are needed outside this directory:
