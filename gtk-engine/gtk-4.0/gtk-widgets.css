@@ -17,7 +17,8 @@
  *     not the GTK3 pseudo-class / ancestor-class idioms.
  *   - -gtk-icon-effect  -> -gtk-icon-filter (with a filter function).
  *   - -gtk-gradient(radial, ...) legacy syntax -> radial-gradient().
- *   - -gtk-scaled() / -gtk-icon-shadow removed (see gtk-widgets-assets.css).
+ *   - -gtk-scaled() / -gtk-icon-shadow remain supported and are retained in
+ *     gtk-widgets-assets.css.
  *   - capitalised GtkFoo type selectors are gone; element names used instead.
  * ==========================================================================*/
 
@@ -155,6 +156,26 @@ entry:disabled {
     box-shadow: none;
 }
 
+/*************
+ * assistant *
+ *************/
+/* GtkAssistant remains available in GTK4. Its widget node moved from the
+ * capitalised type selector to window.assistant, while the sidebar classes
+ * and child labels are unchanged. */
+window.assistant .sidebar > label.highlight {
+    font-weight: bold;
+}
+
+window.assistant .sidebar {
+    padding: 4px;
+    border-width: 0 1px 0 0;
+    border-style: solid;
+    border-right-color: shade(@theme_bg_color, 0.8);
+    border-radius: 0;
+    background-color: @theme_bg_color;
+    color: mix(@theme_fg_color, @theme_bg_color, 0.1);
+}
+
 /****************
  * link buttons *
  ****************/
@@ -277,9 +298,9 @@ button:checked:disabled {
  * is the fallback shown when gtk-enable-animations is off.
  *
  * GTK4 note: the default button is flagged with the `.default` STYLE CLASS in
- * GTK4, not the `:default` pseudo-class - so the GTK4 truth is button.default.
- * button:default is kept alongside it; it is harmless and keeps the throb
- * working on any toolkit that still reports the pseudo-class. */
+ * GTK4, not the removed `:default` pseudo-class. Keeping button:default in a
+ * selector list would make GTK4 reject that rule, so only button.default is
+ * used here. */
 @keyframes nimbus-default-pulse {
     0%, 100% {
         background-color: @theme_selected_bg_color;
@@ -299,8 +320,7 @@ button:checked:disabled {
     }
 }
 
-button.default,
-button:default {
+button.default {
     border-color: shade(@theme_selected_bg_color, 0.85);
     background-color: @theme_selected_bg_color;
     background-image: none;
@@ -314,8 +334,7 @@ button:default {
 }
 
 /* hovering or pressing stops the throb and gives direct feedback */
-button.default:hover,
-button:default:hover {
+button.default:hover {
     animation: none;
     border-color: shade(@theme_selected_bg_color, 0.8);
     background-color: shade(@theme_selected_bg_color, 1.15);
@@ -327,9 +346,7 @@ button:default:hover {
 }
 
 button.default:active,
-button.default:checked:active,
-button:default:active,
-button:default:checked:active {
+button.default:checked:active {
     animation: none;
     border-color: shade(@theme_selected_bg_color, 0.9);
     background-color: shade(@theme_selected_bg_color, 1.0);
@@ -337,8 +354,7 @@ button:default:checked:active {
                 inset 0 2px 3px 0 alpha(black, 0.28);
 }
 
-button.default:disabled,
-button:default:disabled {
+button.default:disabled {
     animation: none;
     border-color: shade(@theme_bg_color, 0.9);
     background-color: mix(@theme_bg_color, @theme_selected_bg_color, 0.25);
@@ -362,6 +378,33 @@ button.flat:disabled {
     border-color: transparent;
     background-color: transparent;
     box-shadow: none;
+}
+
+/****************
+ * cell and row *
+ ****************/
+.cell {
+    border-width: 0;
+    border-radius: 0;
+}
+
+.cell:selected,
+.cell:selected:focus {
+    background-color: @theme_selected_bg_color;
+    color: @theme_selected_fg_color;
+}
+
+row {
+    padding: 4px;
+}
+
+row:selected,
+row:selected:hover,
+row:selected:focus {
+    border: none;
+    background-color: @theme_selected_bg_color;
+    background-image: none;
+    color: @theme_selected_fg_color;
 }
 
 /*******************
@@ -657,6 +700,10 @@ scrolledwindow viewport frame {
  ************/
 gridview child:selected,
 gridview child:selected:focus,
+gridview > child:selected,
+gridview > child:selected:focus,
+listview > row:selected,
+listview > row:selected:focus,
 view.view.cell:selected,
 view.view.cell:selected:focus {
     border-width: 1px;
@@ -675,6 +722,223 @@ rubberband,
 .rubberband {
     border: 1px solid shade(@theme_selected_bg_color, 0.9);
     background-color: alpha(@theme_selected_bg_color, 0.35);
+}
+
+/***********
+ * infobar *
+ ***********/
+/* GtkInfoBar still exposes infobar.info/.warning/.question/.error in GTK4.
+ * Keep the GTK3 appearance, but scope the semantic classes to infobar so an
+ * unrelated .error label does not acquire a panel background and border. */
+infobar {
+    border-width: 0;
+    border-style: none;
+}
+
+infobar.info,
+infobar.warning,
+infobar.question,
+infobar.error {
+    border-width: 1px;
+    border-style: solid;
+    background-image: none;
+}
+
+infobar.info {
+    border-color: shade(@info_bg_color, 0.8);
+    background-color: @info_bg_color;
+    color: @info_fg_color;
+}
+
+infobar.warning {
+    border-color: shade(@warning_bg_color, 0.8);
+    background-color: @warning_bg_color;
+    color: @warning_fg_color;
+}
+
+infobar.question {
+    border-color: shade(@question_bg_color, 0.8);
+    background-color: @question_bg_color;
+    color: @question_fg_color;
+}
+
+infobar.error {
+    border-color: shade(@error_bg_color, 0.8);
+    background-color: @error_bg_color;
+    color: @error_fg_color;
+}
+
+infobar.info button {
+    border-top-color: shade(@info_bg_color, 0.8);
+    border-right-color: shade(@info_bg_color, 0.72);
+    border-left-color: shade(@info_bg_color, 0.72);
+    border-bottom-color: shade(@info_bg_color, 0.7);
+    background-color: shade(@info_bg_color, 1.08);
+    color: @info_fg_color;
+}
+
+infobar.warning button {
+    border-top-color: shade(@warning_bg_color, 0.8);
+    border-right-color: shade(@warning_bg_color, 0.72);
+    border-left-color: shade(@warning_bg_color, 0.72);
+    border-bottom-color: shade(@warning_bg_color, 0.7);
+    background-color: shade(@warning_bg_color, 1.08);
+    color: @warning_fg_color;
+}
+
+infobar.question button {
+    border-top-color: shade(@question_bg_color, 0.8);
+    border-right-color: shade(@question_bg_color, 0.72);
+    border-left-color: shade(@question_bg_color, 0.72);
+    border-bottom-color: shade(@question_bg_color, 0.7);
+    background-color: shade(@question_bg_color, 1.08);
+    color: @question_fg_color;
+}
+
+infobar.error button {
+    border-top-color: shade(@error_bg_color, 0.8);
+    border-right-color: shade(@error_bg_color, 0.72);
+    border-left-color: shade(@error_bg_color, 0.72);
+    border-bottom-color: shade(@error_bg_color, 0.7);
+    background-color: shade(@error_bg_color, 1.08);
+    color: @error_fg_color;
+}
+
+infobar.info button:hover {
+    border-color: shade(@info_bg_color, 0.78);
+    border-bottom-color: shade(@info_bg_color, 0.7);
+    background-color: shade(@info_bg_color, 1.10);
+}
+
+infobar.warning button:hover {
+    border-color: shade(@warning_bg_color, 0.78);
+    border-bottom-color: shade(@warning_bg_color, 0.7);
+    background-color: shade(@warning_bg_color, 1.10);
+}
+
+infobar.question button:hover {
+    border-color: shade(@question_bg_color, 0.78);
+    border-bottom-color: shade(@question_bg_color, 0.7);
+    background-color: shade(@question_bg_color, 1.10);
+}
+
+infobar.error button:hover {
+    border-color: shade(@error_bg_color, 0.78);
+    border-bottom-color: shade(@error_bg_color, 0.7);
+    background-color: shade(@error_bg_color, 1.10);
+}
+
+infobar.info button:active {
+    border-color: shade(@info_bg_color, 0.6);
+    background-color: shade(@info_bg_color, 0.95);
+}
+
+infobar.warning button:active {
+    border-color: shade(@warning_bg_color, 0.6);
+    background-color: shade(@warning_bg_color, 0.95);
+}
+
+infobar.question button:active {
+    border-color: shade(@question_bg_color, 0.6);
+    background-color: shade(@question_bg_color, 0.95);
+}
+
+infobar.error button:active {
+    border-color: shade(@error_bg_color, 0.6);
+    background-color: shade(@error_bg_color, 0.95);
+}
+
+infobar button.close:hover {
+    background-color: alpha(white, 0.2);
+}
+
+infobar button.close:active {
+    background-color: alpha(black, 0.1);
+}
+
+/*******************
+ * symbolic images *
+ *******************/
+image {
+    color: alpha(currentColor, 0.5);
+}
+
+image:hover {
+    color: alpha(currentColor, 0.9);
+}
+
+image:selected,
+image:selected:hover {
+    color: @theme_selected_fg_color;
+}
+
+view image,
+view image:hover {
+    color: alpha(currentColor, 0.9);
+}
+
+view image:selected,
+view image:selected:hover {
+    color: @theme_selected_fg_color;
+}
+
+/*****************
+ * miscellaneous *
+ *****************/
+.floating-bar {
+    border: 1px solid shade(@theme_bg_color, 0.85);
+    border-radius: 4px;
+    background-color: @theme_bg_color;
+    background-image: none;
+    color: @theme_fg_color;
+}
+
+.floating-bar.top {
+    border-top-width: 0;
+    border-top-right-radius: 0;
+    border-top-left-radius: 0;
+}
+
+.floating-bar.right {
+    border-right-width: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.floating-bar.bottom {
+    border-bottom-width: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.floating-bar.left {
+    border-left-width: 0;
+    border-bottom-left-radius: 0;
+    border-top-left-radius: 0;
+}
+
+.floating-bar button {
+    border-style: none;
+    background-color: transparent;
+    background-image: none;
+}
+
+.dim-label {
+    color: alpha(currentColor, 0.5);
+}
+
+.dnd {
+    border: 1px solid shade(@theme_selected_bg_color, 0.9);
+}
+
+arrow,
+combobox arrow,
+dropdown arrow,
+menubutton arrow {
+    color: alpha(currentColor, 0.7);
+    -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+    min-height: 16px;
+    min-width: 16px;
 }
 
 /***********
@@ -715,38 +979,44 @@ menubar > item:hover {
 /************
  * popovers *
  ************/
-/* GTK4 note: menus are popover.menu populated with `modelbutton` rows (the
- * classic GtkMenu is gone). The Nimbus menu colours are applied through the
- * popover / modelbutton nodes below. */
-popover,
+/* GTK 4.0-4.14 uses modelbutton menu rows; newer GTK4 releases expose the
+ * same rows as button.model. Keep both node spellings. The visible popover
+ * surface is arrow + contents, not the transparent popover root. */
 popover.background {
-    margin: 10px;
-    padding: 2px;
-    border-radius: 4px;
-    border-color: shade(@theme_bg_color, 0.85);
-    border-width: 1px;
-    border-style: solid;
-    background-clip: border-box;
-    background-color: @theme_bg_color;
+    padding: 0;
+    border: none;
+    background-color: transparent;
     color: @theme_fg_color;
+    box-shadow: none;
+}
+
+popover.background > arrow,
+popover.background > contents {
+    border: 1px solid shade(@theme_bg_color, 0.85);
+    background-clip: padding-box;
+    background-color: @theme_bg_color;
     box-shadow: 0 2px 3px alpha(black, 0.5);
 }
 
-popover.osd {
+popover.background > contents {
+    padding: 2px;
+    border-radius: 4px;
+}
+
+popover.osd > arrow,
+popover.osd > contents {
     box-shadow: 0 2px 7px 3px alpha(black, 0.5);
 }
 
-popover > contents {
-    padding: 2px;
-}
-
-popover > list,
-popover > view,
-popover > toolbar {
+popover > contents > list,
+popover > contents > view,
+popover > contents > .view,
+popover > contents > toolbar {
+    border-style: none;
     background-color: transparent;
 }
 
-popover.osd > toolbar button {
+popover.osd > contents toolbar button {
     border-radius: 0;
     border-width: 0;
     background-image: none;
@@ -763,10 +1033,13 @@ popover separator {
 
 /* popover / menu rows */
 popover.menu modelbutton,
+popover.menu button.model,
 modelbutton.flat,
+button.model.flat,
 modelbutton.flat:active,
+button.model.flat:active,
 modelbutton.flat:disabled,
-modelbutton.flat:active:disabled {
+button.model.flat:disabled {
     padding: 2px 8px;
     background-color: transparent;
     background-image: none;
@@ -779,7 +1052,9 @@ modelbutton.flat:active:disabled {
 modelbutton:hover,
 modelbutton:selected,
 modelbutton:active:hover,
-popover.menu modelbutton:hover {
+button.model:hover,
+button.model:selected,
+button.model:active:hover {
     border-width: 0;
     border-color: transparent;
     background-color: @theme_selected_bg_color;
@@ -788,28 +1063,33 @@ popover.menu modelbutton:hover {
 }
 
 modelbutton:disabled,
-popover.menu modelbutton:disabled {
+button.model:disabled {
     color: mix(@menu_fg_color, @menu_bg_color, 0.5);
 }
 
-modelbutton > image {
+modelbutton > image,
+button.model > image {
     padding-right: 4px;
 }
 
-modelbutton.flat arrow.left {
+modelbutton.flat arrow.left,
+button.model.flat arrow.left {
     -gtk-icon-source: -gtk-icontheme("pan-start-symbolic");
 }
 
-modelbutton.flat arrow.right {
+modelbutton.flat arrow.right,
+button.model.flat arrow.right {
     -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
 }
 
-/* accelerator label inside a modelbutton */
-modelbutton accelerator {
+/* accelerator label inside a model button */
+modelbutton accelerator,
+button.model accelerator {
     color: alpha(@menu_fg_color, 0.6);
 }
 
-modelbutton:hover accelerator {
+modelbutton:hover accelerator,
+button.model:hover accelerator {
     color: alpha(@theme_selected_fg_color, 0.8);
 }
 
@@ -1254,6 +1534,120 @@ separator {
     color: transparent;
 }
 
+/***********
+ * sidebar *
+ ***********/
+filechooser.csd.background,
+filechooser placessidebar list,
+filechooser placessidebar listview {
+    background-color: transparent;
+}
+
+.sidebar,
+.sidebar view,
+.sidebar list,
+.sidebar listview,
+.sidebar > view,
+.sidebar scrolledwindow {
+    background-color: @theme_base_color;
+    color: @theme_fg_color;
+}
+
+.sidebar row:selected,
+.sidebar row:selected:hover,
+.sidebar row:selected:focus,
+.sidebar view row:selected,
+.sidebar view row:selected:hover,
+.sidebar view row:selected:focus {
+    border-color: shade(@theme_bg_color, 0.85);
+    background-color: shade(@theme_bg_color, 0.85);
+    background-image: none;
+    color: @theme_fg_color;
+}
+
+.sidebar row:hover,
+.sidebar view row:hover {
+    border-color: shade(@theme_bg_color, 0.95);
+    background-color: shade(@theme_bg_color, 0.95);
+    background-image: none;
+    color: @theme_fg_color;
+}
+
+.sidebar row:selected:hover,
+.sidebar view row:selected:hover {
+    border-color: shade(@theme_bg_color, 0.9);
+    background-color: shade(@theme_bg_color, 0.9);
+}
+
+.sidebar frame,
+placessidebar > viewport.frame {
+    border-width: 0;
+    border-style: none;
+}
+
+placessidebar row,
+.navigation-sidebar > row {
+    min-height: 36px;
+    padding: 0;
+}
+
+placessidebar row > revealer,
+.navigation-sidebar > row > revealer {
+    padding: 0 14px;
+}
+
+placessidebar row image.sidebar-icon {
+    opacity: 0.7;
+}
+
+placessidebar row image.sidebar-icon:dir(ltr) {
+    padding-right: 8px;
+}
+
+placessidebar row image.sidebar-icon:dir(rtl) {
+    padding-left: 8px;
+}
+
+placessidebar row label.sidebar-label:dir(ltr) {
+    padding-right: 2px;
+}
+
+placessidebar row label.sidebar-label:dir(rtl) {
+    padding-left: 2px;
+}
+
+button.sidebar-button {
+    min-height: 26px;
+    min-width: 26px;
+    margin-top: 3px;
+    margin-bottom: 3px;
+    padding: 0;
+    border-radius: 100%;
+}
+
+stacksidebar list {
+    background-color: transparent;
+}
+
+stacksidebar row {
+    padding: 10px 4px;
+}
+
+stacksidebar row > label {
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+stacksidebar row:selected {
+    border-radius: 4px;
+    background-color: shade(@theme_bg_color, 0.85);
+    color: @theme_fg_color;
+}
+
+separator.sidebar {
+    background-color: shade(@theme_bg_color, 0.85);
+}
+
 /***************
  * progressbar *
  ***************/
@@ -1560,6 +1954,7 @@ spinbutton:not(.vertical) selection,
 entry selection:focus,
 entry selection,
 modelbutton.flat:selected,
+button.model.flat:selected,
 popover.background checkbutton:selected,
 popover.background radiobutton:selected,
 treeview.view:selected:focus,
@@ -1580,6 +1975,127 @@ colorswatch:selected {
     border-radius: 1px;
     background-color: transparent;
     background-clip: border-box;
+}
+
+colorswatch:hover,
+colorswatch:selected:hover {
+    border-color: alpha(black, 0.3);
+}
+
+colorswatch.light:selected:hover,
+colorswatch.dark:selected:hover,
+colorswatch.color-light:selected:hover,
+colorswatch.color-dark:selected:hover {
+    background-image: none;
+}
+
+colorswatch.left,
+colorswatch:first-child {
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+}
+
+colorswatch.right,
+colorswatch:last-child {
+    border-top-right-radius: 2px;
+    border-bottom-right-radius: 2px;
+}
+
+colorswatch.top {
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+}
+
+colorswatch.bottom {
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+}
+
+colorswatch:only-child,
+colorswatch#editor-color-sample {
+    border-radius: 4px;
+}
+
+colorswatch > overlay {
+    border: 1px solid alpha(black, 0.3);
+    border-radius: inherit;
+}
+
+colorswatch.dark > overlay,
+colorswatch.color-dark > overlay {
+    color: white;
+}
+
+colorswatch.light > overlay,
+colorswatch.color-light > overlay {
+    color: black;
+}
+
+colorswatch#add-color-button,
+colorchooser #add-color-button {
+    background-clip: padding-box;
+    border-color: alpha(black, 0.1);
+    background-color: shade(@theme_bg_color, 0.95);
+    color: @theme_fg_color;
+}
+
+colorswatch#add-color-button:hover,
+colorchooser #add-color-button:hover {
+    border-color: alpha(black, 0.3);
+    background-color: shade(@theme_bg_color, 0.90);
+    color: @theme_fg_color;
+}
+
+colorswatch:disabled {
+    opacity: 0.5;
+}
+
+button.color,
+colorbutton > button {
+    padding: 2px;
+}
+
+/***********
+ * pathbar *
+ ***********/
+/* GtkPathBar remains part of GTK4's file chooser and now exposes a pathbar
+ * node directly. Preserve the compact GTK3 path-button spacing. */
+pathbar button.text-button,
+pathbar button.image-button,
+pathbar button,
+.path-bar button.text-button,
+.path-bar button.image-button,
+.path-bar button {
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+pathbar button.text-button.image-button label,
+.path-bar button.text-button.image-button label {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+pathbar button label:last-child,
+.path-bar button label:last-child {
+    padding-right: 8px;
+}
+
+pathbar button label:first-child,
+.path-bar button label:first-child {
+    padding-left: 8px;
+}
+
+pathbar button image,
+.path-bar button image {
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+pathbar button.slider-button,
+.path-bar button.slider-button {
+    padding-left: 0;
+    padding-right: 0;
 }
 
 /**************
@@ -1706,11 +2222,34 @@ tooltip decoration {
     box-shadow: 0 1px 3px 1px rgba(0, 0, 0, 0.1);
 }
 
-/************
- * treeview *
- ************/
-/* GTK4 note: GtkTreeView / GtkColumnView still emit `treeview.view` and `row`
- * nodes (GtkTreeView is deprecated in 4.10 but present); rules carry over. */
+/*******************
+ * data/list views *
+ *******************/
+/* GtkTreeView is retained for compatibility. GTK4's native replacements use
+ * gridview, listview and columnview nodes. */
+gridview,
+listview,
+columnview,
+columnview > listview {
+    background-color: @theme_base_color;
+    color: @theme_text_color;
+}
+
+columnview > header button {
+    border-width: 0 1px 1px 0;
+    border-radius: 0;
+    border-style: solid;
+    border-color: shade(@theme_bg_color, 0.9);
+    background-color: shade(@theme_base_color, 0.97);
+    background-image: none;
+    box-shadow: none;
+}
+
+columnview > header button:hover {
+    border-color: shade(@theme_bg_color, 0.7);
+    background-color: shade(@theme_base_color, 0.99);
+}
+
 treeview.dnd {
     border-width: 1px;
     border-style: solid;
@@ -1747,6 +2286,11 @@ viewport frame {
 .view:selected:focus {
     background-color: @theme_selected_bg_color;
     color: @theme_selected_fg_color;
+}
+
+.view:selected:backdrop,
+iconview:selected:backdrop {
+    background-color: shade(@theme_bg_color, 0.8);
 }
 
 /**************
@@ -1788,6 +2332,189 @@ actionbar .subtitle {
     border-style: solid;
     border-color: shade(@theme_bg_color, 0.85);
     background-color: shade(@theme_bg_color, 0.98);
+}
+
+searchbar {
+    border-width: 0 0 1px 0;
+    border-style: solid;
+    border-color: shade(@theme_bg_color, 0.85);
+    background-color: shade(@theme_bg_color, 0.98);
+}
+
+.search-bar button.close-button,
+searchbar button.close-button {
+    padding: 4px;
+}
+
+/********************
+ * various choosers *
+ ********************/
+fontbutton label:last-child,
+filechooser button image:last-child {
+    color: alpha(currentColor, 0.7);
+}
+
+/*********************
+ * app notifications *
+ *********************/
+.app-notification {
+    border-style: solid;
+    border-color: shade(@theme_base_color, 0.8);
+    border-width: 0 1px 1px 1px;
+    border-radius: 0 0 2px 2px;
+    padding: 8px;
+    background-color: @theme_base_color;
+    background-image: none;
+    color: @theme_text_color;
+}
+
+.app-notification border {
+    border: none;
+}
+
+/****************
+ * print dialog *
+ ****************/
+window.dialog.print drawing {
+    color: @theme_fg_color;
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+window.dialog.print drawing paper {
+    background-color: white;
+    color: #2e3436;
+    border: 1px solid shade(@theme_bg_color, 0.8);
+}
+
+/*******
+ * osd *
+ *******/
+/* The .osd style class is still used throughout GTK4. These are the GTK3
+ * Nimbus colours with only removed engine metrics omitted. */
+.background.osd,
+.osd {
+    color: @osd_fg;
+    background-color: @osd_bg;
+    background-clip: padding-box;
+}
+
+overlay.osd {
+    background-color: transparent;
+}
+
+.osd frame {
+    background-clip: border-box;
+    background-origin: border-box;
+}
+
+.osd button {
+    padding: 4px;
+    border: 1px solid shade(@osd_bg, 0.8);
+    border-radius: 4px;
+    background-color: shade(@osd_bg, 1.08);
+    background-image: none;
+    color: @osd_fg;
+    -gtk-icon-shadow: 0 1px black;
+}
+
+.osd button:hover {
+    border-color: shade(@osd_bg, 0.7);
+    background-color: shade(@osd_bg, 1.10);
+}
+
+.osd button:active,
+.osd menubutton button:active {
+    border-color: shade(@osd_bg, 0.8);
+    background-color: shade(@osd_bg, 0.95);
+}
+
+.osd button:disabled {
+    border-color: shade(@osd_bg, 0.85);
+    background-color: shade(@osd_bg, 0.9);
+    color: alpha(@osd_fg, 0.5);
+    -gtk-icon-shadow: none;
+}
+
+.osd entry {
+    border-color: shade(@osd_bg, 0.8);
+    background-color: shade(@osd_bg, 1.08);
+    color: @osd_fg;
+}
+
+.osd trough {
+    border-color: shade(@osd_bg, 0.8);
+    background-color: shade(@osd_bg, 0.8);
+    background-image: none;
+}
+
+.osd progress,
+.osd highlight {
+    border-color: @theme_selected_bg_color;
+    background-color: @theme_selected_bg_color;
+    background-image: none;
+}
+
+.osd scale slider {
+    border-color: shade(@osd_bg, 0.8);
+    background-color: shade(@osd_bg, 1.08);
+    background-image: none;
+    box-shadow: inset 1px 0 shade(@osd_bg, 0.8),
+                inset 0 1px shade(@osd_bg, 0.8),
+                inset -1px 0 shade(@osd_bg, 0.8),
+                inset 0 -1px shade(@osd_bg, 0.8);
+}
+
+.osd scale slider:hover {
+    border-color: shade(@osd_bg, 0.7);
+}
+
+.osd scale slider:disabled {
+    border-color: shade(@osd_bg, 0.85);
+    background-color: shade(@osd_bg, 0.9);
+    box-shadow: none;
+}
+
+.osd progressbar trough,
+progressbar.osd trough {
+    padding: 0;
+    border-style: none;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: none;
+}
+
+.osd progressbar progress,
+progressbar.osd progress {
+    border-style: none;
+    border-radius: 0;
+    background-color: @theme_selected_bg_color;
+    background-image: none;
+}
+
+.osd view,
+.osd.view {
+    background-color: @osd_base;
+}
+
+.osd scrollbar trough {
+    background-color: @osd_bg;
+}
+
+.osd scrollbar slider {
+    border-color: mix(shade(@osd_base, 0.87), @osd_fg, 0.21);
+    background-color: mix(@osd_base, @osd_fg, 0.21);
+}
+
+.osd scrollbar slider:hover {
+    border-color: mix(shade(@osd_base, 0.87), @osd_fg, 0.31);
+    background-color: mix(@osd_base, @osd_fg, 0.31);
+}
+
+.osd scrollbar slider:active {
+    border-color: shade(@theme_selected_bg_color, 0.9);
+    background-color: @theme_selected_bg_color;
 }
 
 /******************************
@@ -1929,7 +2656,234 @@ button.suggested-action:disabled,
     background-image: none;
 }
 
-/* TODO: menubar/legacy-menu, budgie/unity/mate panel tweaks, path-bar slider
- * buttons, OSD scale/entry, and the touch text-selection bubbles from the GTK3
- * sheet are intentionally not ported yet - they are desktop-shell specific and
- * out of scope for the core-widget GTK4 port. See README. */
+.selection-mode headerbar button:hover:active,
+.selection-mode toolbar button:hover:active {
+    border-color: shade(@theme_selected_bg_color, 0.8);
+}
+
+/* suggested button */
+.selection-mode headerbar button.suggested-action,
+.selection-mode toolbar button.suggested-action {
+    border-color: shade(@theme_selected_bg_color, 0.9);
+    background-color: shade(@theme_selected_bg_color, 1.18);
+    color: mix(@theme_selected_fg_color, @theme_selected_bg_color, 0.1);
+}
+
+.selection-mode headerbar button.suggested-action:hover,
+.selection-mode toolbar button.suggested-action:hover {
+    border-color: shade(@theme_selected_bg_color, 0.8);
+    background-color: shade(@theme_selected_bg_color, 1.20);
+}
+
+.selection-mode headerbar button.suggested-action:active,
+.selection-mode toolbar button.suggested-action:active {
+    border-color: shade(@theme_selected_bg_color, 0.9);
+    background-color: shade(@theme_selected_bg_color, 1.05);
+}
+
+.selection-mode .selection-menu button {
+    border-style: none;
+    background-color: transparent;
+    background-image: none;
+    color: shade(@theme_selected_bg_color, 0.8);
+    box-shadow: none;
+}
+
+/*************************
+ * touch text selections *
+ *************************/
+popover.touch-selection,
+popover.magnifier {
+    background-color: transparent;
+}
+
+popover.touch-selection > arrow,
+popover.touch-selection > contents,
+popover.magnifier > arrow,
+popover.magnifier > contents {
+    border-color: alpha(white, 0.1);
+    background-color: @osd_bg;
+    color: @osd_fg;
+    box-shadow: none;
+}
+
+popover.touch-selection button,
+popover.magnifier button {
+    border-color: shade(@osd_bg, 0.8);
+    background-color: shade(@osd_bg, 1.08);
+    color: @osd_fg;
+}
+
+/******************
+ * stack switcher *
+ ******************/
+stackswitcher,
+.stack-switcher {
+    background-color: transparent;
+}
+
+stackswitcher > button,
+.stack-switcher button {
+    min-height: 20px;
+    min-width: 80px;
+    margin: 2px;
+}
+
+stackswitcher > button.text-button {
+    min-width: 100px;
+}
+
+/*******
+ * CSD *
+ *******/
+/* GTK4 moved the old decoration node's border and shadow onto the window
+ * node. Values below are the GTK3 Nimbus decoration, retargeted only. */
+window.csd {
+    border-width: 0;
+    border-radius: 2px 2px 0 0;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(0, 0, 0, 0.65);
+    margin: 0;
+}
+
+window.csd:backdrop {
+    box-shadow: 0 0 0 1px #888d97;
+    transition: 200ms ease-out;
+}
+
+window.maximized,
+window.fullscreen,
+window.tiled,
+window.tiled-top,
+window.tiled-right,
+window.tiled-bottom,
+window.tiled-left {
+    border-radius: 0;
+}
+
+window.maximized,
+window.fullscreen {
+    box-shadow: none;
+}
+
+window.popup,
+window.csd.popup {
+    box-shadow: none;
+}
+
+window.ssd {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.23);
+}
+
+window.solid-csd {
+    margin: 0;
+    padding: 4px;
+    background-color: @theme_bg_color;
+    border: 1px solid shade(@theme_bg_color, 0.8);
+    border-radius: 0;
+    box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.3),
+                inset 0 1px rgba(20, 20, 20, 0.8);
+}
+
+window.solid-csd:backdrop {
+    box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.3),
+                inset 0 1px rgba(20, 20, 20, 0.8);
+}
+
+.titlebar .titlebutton:not(separator),
+windowcontrols button {
+    padding: 4px;
+    margin: 0;
+    border-radius: 4px;
+    background-color: @theme_selected_bg_color;
+    color: white;
+    box-shadow: inset 0 7px 4px -3px alpha(white, 0.65),
+                inset 0 -3px 2px -2px alpha(white, 0.4);
+}
+
+.titlebar .titlebutton.minimize,
+windowcontrols button.minimize {
+    background-color: #bf6204;
+    border-top-color: #580000;
+    border-left-color: #872a00;
+    border-right-color: #872a00;
+    border-bottom-color: #bf6204;
+    -gtk-icon-shadow: 0 1px #872a00;
+}
+
+.titlebar .titlebutton.maximize,
+windowcontrols button.maximize {
+    background-color: #627604;
+    border-top-color: #000f00;
+    border-left-color: #2a3e00;
+    border-right-color: #2a3e00;
+    border-bottom-color: #627604;
+    -gtk-icon-shadow: 0 1px #627604;
+}
+
+.titlebar .titlebutton.close,
+windowcontrols button.close {
+    background-color: #9f170a;
+    border-top-color: #380000;
+    border-left-color: #670000;
+    border-right-color: #670000;
+    border-bottom-color: #9f170a;
+    -gtk-icon-shadow: 0 1px #9f170a;
+}
+
+.titlebar .titlebutton:hover,
+windowcontrols button:hover {
+    box-shadow: inset 0 7px 4px -1px alpha(white, 0.7),
+                inset 0 -3px 2px 0 alpha(white, 0.45);
+}
+
+.titlebar .titlebutton:active,
+windowcontrols button:active {
+    box-shadow: inset 0 -3px 4px 0 alpha(gray, 0.5),
+                inset 0 1px 0 0 alpha(gray, 0.6),
+                inset 0 8px 4px 0 alpha(gray, 0.45);
+}
+
+.titlebar .titlebutton:backdrop,
+windowcontrols button:backdrop {
+    color: alpha(@theme_fg_color, 0.6);
+    background-color: shade(@theme_bg_color, 0.85);
+    border-left-color: #757a84;
+    border-right-color: #757a84;
+    border-bottom-color: #5f646e;
+    border-top-color: #888d97;
+    -gtk-icon-shadow: none;
+}
+
+.titlebar,
+.titlebar:not(headerbar) {
+    border-radius: 2px 2px 0 0;
+    background-color: transparent;
+    background-image: linear-gradient(to bottom, #e3e5e8, #aaafb9);
+    color: mix(@titlebar_fg_color, @titlebar_bg_color, 0.1);
+    text-shadow: none;
+    box-shadow: inset 0 1px alpha(white, 0.4);
+    min-height: 10px;
+}
+
+.titlebar:backdrop,
+.titlebar:not(headerbar):backdrop {
+    background-image: linear-gradient(to bottom, #abafb8, #c0c4cb);
+    background-color: @theme_bg_color;
+    color: @theme_fg_color;
+}
+
+headerbar.default-decoration,
+.default-decoration.titlebar:not(headerbar) {
+    min-height: 28px;
+    padding: 0 3px;
+    background-color: @toolbar_bg_color;
+    background-image: linear-gradient(to bottom, #e3e5e8, #aaafb9);
+    border-bottom-width: 0;
+}
+
+headerbar.default-decoration:backdrop,
+.default-decoration.titlebar:backdrop:not(headerbar) {
+    background-color: @theme_bg_color;
+    background-image: linear-gradient(to bottom, #abafb8, #c0c4cb);
+}

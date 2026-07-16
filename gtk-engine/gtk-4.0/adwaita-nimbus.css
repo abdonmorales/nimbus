@@ -12,10 +12,10 @@
  * It does NOT @import the full Nimbus widget sheet - replacing libadwaita's
  * structural CSS wholesale fights the toolkit and breaks layouts.
  *
- * DARK-AWARE: @define-color is global and GTK4 CSS has no prefers-color-scheme,
- * so a single file cannot recolour backgrounds per mode. Ship this file for a
- * LIGHT session and adwaita-nimbus-dark.css for a DARK session, and let the
- * session install the matching one as ~/.config/gtk-4.0/gtk.css (see README).
+ * DARK-AWARE: @define-color is global, and GTK before 4.20 has no
+ * prefers-color-scheme media query. Separate light/dark sheets keep this
+ * compatible across the GTK4 series; install the matching one as
+ * ~/.config/gtk-4.0/gtk.css (see README).
  *
  * INSTALL (light session):
  *     mkdir -p ~/.config/gtk-4.0

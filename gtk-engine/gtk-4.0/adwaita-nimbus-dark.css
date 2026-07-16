@@ -7,11 +7,10 @@
  * the authentic DARK Nimbus palette, a deep navy blue (window #2a3d69, light
  * blue text, #39698a selection) taken from the theme's dark-gtkrc.
  *
- * WHY A SEPARATE FILE: @define-color is global and GTK4 CSS has no
- * prefers-color-scheme, so one file cannot recolour backgrounds per mode.
- * Install this one as ~/.config/gtk-4.0/gtk.css for a DARK session, and
- * adwaita-nimbus.css for a LIGHT session. Have the desktop switch the symlink
- * when the session's colour-scheme changes (see the gtk-4.0 README).
+ * WHY A SEPARATE FILE: @define-color is global, and GTK before 4.20 has no
+ * prefers-color-scheme media query. Separate sheets stay compatible across
+ * the GTK4 series. Install this one as ~/.config/gtk-4.0/gtk.css for a DARK
+ * session and switch the symlink with the desktop colour scheme (see README).
  *
  * INSTALL (dark session):
  *     mkdir -p ~/.config/gtk-4.0

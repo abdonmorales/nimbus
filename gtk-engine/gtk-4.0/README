@@ -37,16 +37,17 @@ ported almost verbatim:
     gtk-enable-animations is off; :hover, :active and :disabled all stop the
     throb.
 
-The ONE substantive change is the selector, which is the whole point of the
-port: GTK4 flags these buttons with STYLE CLASSES, not pseudo-classes.
+One substantive change is the selector, which is central to the port: GTK4
+flags these buttons with STYLE CLASSES, not pseudo-classes.
   * default button       ->  button.default        (GTK4 truth)
   * suggested action     ->  button.suggested-action
   * destructive action   ->  button.destructive-action
 The throb is applied to both button.default AND button.suggested-action, which
-share the same keyframes so a button that is both stays in sync. The old GTK3
-spellings (button:default, .suggested-action button, .destructive-action
-button) are kept alongside the GTK4 class selectors for robustness - they are
-harmless where GTK4 does not emit them.
+share the same keyframes so a button that is both stays in sync. The GTK3
+button:default spelling is deliberately not kept: :default is not a valid GTK4
+pseudo-class, and including it in a selector list can invalidate the rule.
+The old ancestor spellings for suggested/destructive buttons are valid CSS and
+remain as compatibility fallbacks.
 
 GTK4 differences handled
 ------------------------
@@ -64,16 +65,21 @@ GTK4 differences handled
     (overshoot.*) is rewritten with the standard radial-gradient() function.
     While there, the off-palette rgba(64,128,251) glow was moved onto the
     Nimbus blue #39698a (rgba(57,105,138,...)).
-  * -gtk-scaled() removed -> plain url() in gtk-widgets-assets.css (HiDPI now
-    uses @2 asset variants / automatic scaling).
-  * -gtk-icon-shadow removed -> dropped from the menuitem check/radio rules.
+  * -gtk-scaled(), -gtk-icon-source and -gtk-icon-shadow still exist in GTK4,
+    so the GTK3 asset declarations are retained instead of unnecessarily
+    approximated.
   * Capitalised GtkFoo type selectors are gone -> element names:
     GtkDrawingArea->drawingarea, GtkViewport->viewport, GtkGrid->grid.
   * Menus: the classic GtkMenu/GtkMenuItem are gone. Menus are now popover.menu
-    populated with `modelbutton` rows, and menubars are GtkPopoverMenuBar
-    (`menubar` with `item` children). The Nimbus menu colours are applied
-    through popover / popover.menu / modelbutton (and `menubar > item` next to
-    the legacy `menubar > menuitem`).
+    with a visible `arrow` and `contents` surface. GTK 4.0-4.14 uses
+    `modelbutton` rows; newer releases expose `button.model`, so both spellings
+    are styled. Menubars are GtkPopoverMenuBar (`menubar` with `item` children).
+  * GTK3's separate `decoration` node is gone. CSD shadows and borders are
+    retargeted to window.csd, and title buttons to `windowcontrols button`.
+  * Core GTK3 styling that still has GTK4 nodes is retained: assistant
+    sidebars, info bars, rows, sidebars/places sidebars, path bars, color
+    chooser, notifications, OSD controls, selection mode, stack switcher,
+    touch-selection popovers and CSD title bars.
 
 Dropped / not ported (and why)
 ------------------------------
@@ -81,18 +87,19 @@ Dropped / not ported (and why)
     gnome-flashback, desktop): desktop-shell / GTK3-app specific, and there is
     typically no MATE-on-GTK4; out of scope for a core-widget port. gtk.css
     therefore does not @import them.
-  * Legacy GtkHTML / GtkAssistant sidebar rules: GtkHTML is long dead and the
-    capitalised selectors do not resolve in GTK4; dropped.
+  * Legacy GtkHTML rules: GtkHTML is no longer part of GTK. GtkAssistant itself
+    remains available, so its rules are retargeted to window.assistant.
   * The `.selection-mode ... toolbutton` variants and the linked-button TODO
     from GTK3 were folded down (GtkToolButton is gone in GTK4).
 
-Stubbed / TODO
---------------
-  * See the TODO comment at the very end of gtk-widgets.css: menubar/legacy
-    menu polish, path-bar slider buttons, OSD scale/entry, and the touch
-    text-selection bubbles are not ported yet (desktop-shell specific).
-  * button.flat got a minimal explicit definition (GTK3 relied on a longer
-    flat-button block that was mostly toolbar/relief glue).
+Compatibility boundaries
+------------------------
+  * Classic GtkMenu/GtkMenuItem and GtkToolButton do not exist in GTK4; their
+    live equivalents are styled, while a few harmless legacy selectors remain
+    to make visual correspondence with the GTK3 sheet easy to audit.
+  * Desktop-shell and application-specific apps/*.css files are still GTK3-only.
+  * button.flat has an explicit definition because GTK4 exposes flat buttons
+    directly instead of relying on GTK3 toolbar/relief glue.
 
 Correctness uncertainties (please verify on a real GTK4 build)
 --------------------------------------------------------------
@@ -106,10 +113,9 @@ Correctness uncertainties (please verify on a real GTK4 build)
   * -gtk-icontheme("...") is assumed still valid in GTK4 (used for expander /
     scrollbar / menu arrows). It is - but confirm the symbolic icon names
     resolve in your icon theme.
-  * GtkTreeView is deprecated in GTK4 4.10 (still functional). treeview.view /
-    row selectors are kept; a future pass could re-target GtkColumnView
-    (columnview / listview / gridview) nodes. A gridview child:selected rule was
-    added as a start.
+  * GtkTreeView is deprecated in GTK4 4.10 (still functional). Its
+    treeview.view selectors remain, alongside GTK4 gridview/listview/columnview
+    row and selection styling.
   * scrollbar border-image slider: GtkScrollbar has no stepper buttons by
     default in GTK4; the button rules are harmless no-ops there.
 
@@ -148,9 +154,9 @@ headerbars are not wrecked), and carry the Aqua throb onto the suggested /
 default buttons. They intentionally do NOT @import the full widget sheet:
 replacing libadwaita's structural CSS wholesale fights the toolkit.
 
-Why two files: @define-color is global and GTK4 CSS has no
-prefers-color-scheme, so one file cannot recolour backgrounds per mode. Install
-the one matching the session:
+Why two files: @define-color is global, and GTK before 4.20 has no
+prefers-color-scheme media query. Separate sheets keep the override compatible
+with the full GTK4 series. Install the one matching the session:
 
     mkdir -p ~/.config/gtk-4.0
     cp adwaita-nimbus.css       ~/.config/gtk-4.0/gtk.css   # light session
@@ -170,21 +176,20 @@ pairs best with `gsettings set org.gnome.desktop.interface color-scheme
 prefer-dark`. The button-scope exclusions are the fragile part; if some
 libadwaita button looks wrong, adjust the :not(...) list.
 
-Autotools wiring (NOT applied here - do it in the top-level build)
-------------------------------------------------------------------
-To build & install gtk-4.0, two edits are needed outside this directory:
+Autotools wiring
+----------------
+The top-level build already includes the GTK4 theme through:
 
-1. In configure.ac, inside the AC_OUTPUT([ ... ]) list, add these two lines
-   (next to the existing gtk-3.0 ones):
+1. configure.ac generates these two makefiles:
 
        gtk-engine/gtk-4.0/Makefile
        gtk-engine/gtk-4.0/assets/Makefile
 
    (There is no apps/ subdir for gtk-4.0, so no apps Makefile line.)
 
-2. In gtk-engine/Makefile.am, add gtk-4.0 to SUBDIRS:
+2. gtk-engine/Makefile.am includes gtk-4.0 in SUBDIRS:
 
        SUBDIRS = gtk-2.0 gtk-3.0 gtk-4.0 images
 
-After that: re-run autoreconf / ./configure and `make install` will install
-gtk-4.0 (and its dark-/light- symlinks) alongside gtk-3.0.
+Running autoreconf / ./configure and `make install` installs gtk-4.0 (and its
+dark-/light- symlinks) alongside gtk-3.0.

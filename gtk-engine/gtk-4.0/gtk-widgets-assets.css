@@ -2,10 +2,8 @@
  * use 4 spaces indents, and keep code ALIGNED and ORDERED
  *
  * GTK4 port of gtk-widgets-assets.css - the asset-backed check/radio
- * indicators. Two GTK3-only spellings had to change:
- *   - -gtk-scaled(url(...))  ->  url(...)     (-gtk-scaled() was removed in
- *     GTK4; HiDPI now uses the @2 variant / automatic scaling instead)
- *   - -gtk-icon-shadow       ->  dropped      (removed in GTK4)
+ * indicators. GTK4 retains -gtk-scaled(), -gtk-icon-source and
+ * -gtk-icon-shadow, so the asset declarations stay aligned with GTK3.
  * The PNG assets themselves are reused unchanged from GTK3 (assets/). The
  * check/radio indicator nodes are still named `check` and `radio` in GTK4, so
  * the selectors carry over. See README for the correctness caveat about
@@ -17,19 +15,19 @@
 check,
 check row:selected,
 check row:selected:focus {
-    -gtk-icon-source: url("assets/checkbox-unchecked.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/checkbox-unchecked.png"));
 }
 
 check:hover,
 check row:selected:hover,
 check row:selected:focus:hover {
-    -gtk-icon-source: url("assets/checkbox-unchecked-hover.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/checkbox-unchecked-hover.png"));
 }
 
 check:active,
 check row:selected:active,
 check row:selected:focus:active {
-    -gtk-icon-source: url("assets/checkbox-unchecked-active.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/checkbox-unchecked-active.png"));
 }
 
 check:disabled,
@@ -41,19 +39,19 @@ check row:selected:focus:disabled {
 check:checked,
 check row:selected:checked,
 check row:selected:focus:checked {
-    -gtk-icon-source: url("assets/checkbox-checked.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/checkbox-checked.png"));
 }
 
 check:checked:hover,
 check row:selected:checked:hover,
 check row:selected:focus:checked:hover {
-    -gtk-icon-source: url("assets/checkbox-checked-hover.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/checkbox-checked-hover.png"));
 }
 
 check:checked:active,
 check row:selected:checked:active,
 check row:selected:focus:checked:active {
-    -gtk-icon-source: url("assets/checkbox-checked-active.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/checkbox-checked-active.png"));
 }
 
 check:active:disabled,  check:checked:disabled,
@@ -165,14 +163,15 @@ radio row:selected:focus:indeterminate:disabled {
  * modelbutton rows. These `menuitem check/radio` rules are kept for any legacy
  * menuitem nodes still emitted and are harmless where they are not. */
 menuitem check {
-    -gtk-icon-source: url("assets/checkbox-unchecked.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/checkbox-unchecked.png"));
     color: @theme_fg_color;
+    -gtk-icon-shadow: none;
 }
 menuitem check:active, menuitem check:checked {
-    -gtk-icon-source: url("assets/checkbox-checked.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/checkbox-checked.png"));
 }
 menuitem check:indeterminate {
-    -gtk-icon-source: url("assets/checkbox-mixed.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/checkbox-mixed.png"));
 }
 menuitem check:active:hover {
     color: @theme_selected_fg_color;
@@ -181,14 +180,15 @@ menuitem check:disabled {
     color: @insensitive_fg_color;
 }
 menuitem radio {
-    -gtk-icon-source: url("assets/radio-unselected.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/radio-unselected.png"));
     color: @theme_fg_color;
+    -gtk-icon-shadow: none;
 }
 menuitem radio:active, menuitem radio:checked {
-    -gtk-icon-source: url("assets/radio-selected.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/radio-selected.png"));
 }
 menuitem radio:indeterminate {
-    -gtk-icon-source: url("assets/radio-mixed.png");
+    -gtk-icon-source: -gtk-scaled(url("assets/radio-mixed.png"));
 }
 menuitem radio:hover {
     color: @theme_selected_fg_color;

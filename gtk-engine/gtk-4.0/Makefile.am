@@ -9,6 +9,12 @@ theme_DATA =	gtk-widgets-assets.css  \
 		settings.ini \
 		thumbnail.png
 
+# Optional libadwaita overrides live beside the GTK4 theme so the switcher can
+# reference a stable installed path. They are not imported by gtk.css.
+adwaitaoverridedir = $(themedir)
+adwaitaoverride_DATA = adwaita-nimbus.css adwaita-nimbus-dark.css
+adwaitaoverride_SCRIPTS = nimbus-adwaita-switch.sh
+
 install-data-local:
 	$(mkinstalldirs) $(DESTDIR)$(darkthemedir);
 	for i in $(theme_DATA); do   \
@@ -19,11 +25,10 @@ install-data-local:
 	  (cd $(DESTDIR)$(lightthemedir) && ln -fs ../../$(PACKAGE)/gtk-4.0/$$i .)  \
 	done
 
-# The adwaita-nimbus*.css files are not theme sheets - they are the user
-# overrides that recolour libadwaita apps (install one as
-# ~/.config/gtk-4.0/gtk.css; light + dark variants), plus a helper that points
-# the symlink at the right one for the session colour-scheme. Ship them in the
-# tarball but do not symlink them into the theme dir.
+# The adwaita-nimbus*.css files are user overrides, not files imported by the
+# GTK theme. Install them in the Nimbus GTK4 directory, but do not mirror them
+# into dark-/light-nimbus; the helper links the appropriate file into
+# ~/.config/gtk-4.0/gtk.css.
 EXTRA_DIST = $(theme_DATA) \
 	adwaita-nimbus.css \
 	adwaita-nimbus-dark.css \
