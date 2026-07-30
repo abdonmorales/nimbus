@@ -40,4 +40,9 @@ install-data-local:
 	  (cd $(DESTDIR)$(lightassetsdir) && ln -fs ../../../$(PACKAGE)/gtk-3.0/assets/$$i .)  \
 	done
 
+uninstall-local:
+	for i in $(assets_DATA); do \
+	  rm -f $(DESTDIR)$(darkassetsdir)/$$i $(DESTDIR)$(lightassetsdir)/$$i; \
+	done
+
 EXTRA_DIST = $(assets_DATA)

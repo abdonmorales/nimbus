@@ -19,4 +19,9 @@ install-data-local:
 	  (cd $(DESTDIR)$(lightthemedir) && ln -fs ../../$(PACKAGE)/gtk-3.0/$$i .)  \
 	done
 
+uninstall-local:
+	for i in $(theme_DATA); do \
+	  rm -f $(DESTDIR)$(darkthemedir)/$$i $(DESTDIR)$(lightthemedir)/$$i; \
+	done
+
 EXTRA_DIST = $(theme_DATA)

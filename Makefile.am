@@ -15,6 +15,7 @@ theme_DATA = $(theme_in_files:.theme.in=.theme)
 
 EXTRA_DIST= \
 	autogen.sh					\
+	INSTALL.md					\
 	index.theme					\
 	dark-index.theme				\
 	dark-index.theme.in				\
@@ -30,5 +31,9 @@ install-data-local:
 	$(mkinstalldirs)  $(DESTDIR)$(lightthemedir);
 	rm -f $(DESTDIR)$(themedir)/light-index.theme
 	$(INSTALL_DATA) light-index.theme $(DESTDIR)$(lightthemedir)/index.theme
+
+uninstall-local:
+	rm -f $(DESTDIR)$(darkthemedir)/index.theme
+	rm -f $(DESTDIR)$(lightthemedir)/index.theme
 
 DISTCLEANFILES=intltool-extract intltool-merge intltool-update

@@ -122,3 +122,8 @@ install-data-local:
 	done
 	(cd $(DESTDIR)$(lightthemedir) && rm -f $(DESTDIR)$(lightthemedir)/gtkrc);
 	$(INSTALL_DATA) light-gtkrc $(DESTDIR)$(lightthemedir)/gtkrc;	
+
+uninstall-local:
+	for i in $(theme_DATA); do \
+	  rm -f $(DESTDIR)$(darkthemedir)/$$i $(DESTDIR)$(lightthemedir)/$$i; \
+	done

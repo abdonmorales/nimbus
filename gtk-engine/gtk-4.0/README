@@ -167,8 +167,12 @@ To switch automatically with the desktop's colour-scheme, run the helper (it
 symlinks the right file; --watch keeps it in sync live), e.g. from session
 startup:
 
-    NIMBUS_ADWAITA_DIR=/usr/share/themes/nimbus/gtk-4.0 \
-        nimbus-adwaita-switch.sh --watch &
+    /usr/share/themes/nimbus/gtk-4.0/nimbus-adwaita-switch.sh --watch &
+
+The helper finds the override files beside itself, so it also works under a
+custom installation prefix. If gtk.css already contains unrelated user CSS,
+the helper first moves it to gtk.css.before-nimbus instead of overwriting it.
+It refuses to continue when that backup name is already occupied.
 
 Caveats: this is a *recolour*, not a full reskin - libadwaita keeps its own
 widget structure where the shape rules above do not reach, and the dark palette

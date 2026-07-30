@@ -123,7 +123,7 @@ entry:focus {
     transition: border 100ms ease-in;
 }
 
-entry image left {
+entry image.left {
     padding-right: 4px;
 }
 
@@ -1441,8 +1441,8 @@ scale value {
  * scrollbar *
  *************/
 /* GTK4 note: GtkScrollbar has no stepper buttons by default and all the
- * -GtkScrollbar-*/-GtkRange-* engine metrics were removed; the slider is still
- * a `slider` node so the Nimbus border-image slider carries over. */
+ * legacy GtkScrollbar and GtkRange engine metrics were removed; the slider
+ * is still a `slider` node so the Nimbus border-image slider carries over. */
 scrollbar {
     border: 1px solid shade(@theme_bg_color, 0.8);
     background: none;

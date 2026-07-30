@@ -1,5 +1,8 @@
 This is a repository for default OpenIndiana theme.
 
+See [INSTALL.md](INSTALL.md) for complete build, installation, activation, and
+test instructions.
+
 After modifying theme, be sure to check how /usr/demo/jds/bin/gtk-demo, /usr/demo/jds/bin/gtk3-demo look
 and general Mate desktop appearance.
 

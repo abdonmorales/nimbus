@@ -25,6 +25,11 @@ install-data-local:
 	  (cd $(DESTDIR)$(lightthemedir) && ln -fs ../../$(PACKAGE)/gtk-4.0/$$i .)  \
 	done
 
+uninstall-local:
+	for i in $(theme_DATA); do \
+	  rm -f $(DESTDIR)$(darkthemedir)/$$i $(DESTDIR)$(lightthemedir)/$$i; \
+	done
+
 # The adwaita-nimbus*.css files are user overrides, not files imported by the
 # GTK theme. Install them in the Nimbus GTK4 directory, but do not mirror them
 # into dark-/light-nimbus; the helper links the appropriate file into

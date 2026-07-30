@@ -20,4 +20,9 @@ install-data-local:
 	  (cd $(DESTDIR)$(lightappsdir) && ln -fs ../../../$(PACKAGE)/gtk-3.0/apps/$$i .)  \
 	done
 
+uninstall-local:
+	for i in $(apps_DATA); do \
+	  rm -f $(DESTDIR)$(darkappsdir)/$$i $(DESTDIR)$(lightappsdir)/$$i; \
+	done
+
 EXTRA_DIST = $(apps_DATA)
