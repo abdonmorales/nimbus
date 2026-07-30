@@ -86,7 +86,6 @@ theme_DATA =	gtkrc		\
 		revert.png  \
 		document-save.png  \
 		document-save-as.png  \
-		colorselector.png  \
 		font.png  \
 		sort_ascending.png  \
 		sort_descending.png  \

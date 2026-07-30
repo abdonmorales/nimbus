@@ -30,8 +30,7 @@ AC_SUBST(GTK2_LIBS)
 AC_SUBST(themedir, "\${datadir}/icons/nimbus")
 # Define  source toplevel icons path here
 AC_SUBST(iconsrcdir)
-iconsrcdir=`pwd`
-echo $iconsrcdir
+iconsrcdir=`cd "$srcdir" && pwd`
 
 
 

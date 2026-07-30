@@ -567,7 +567,7 @@ void nimbus_init_progress (NimbusData* rc,
       rc->progress->border_bottom  = replicate_cols (tmp_pb, 0,0, width, gdk_pixbuf_get_height (tmp_pb));
       gdk_pixbuf_unref (tmp_pb);     
     }
-  if (rc->progress->border_left == NULL || gdk_pixbuf_get_width (rc->progress->border_left) < width)
+  if (rc->progress->border_left == NULL || gdk_pixbuf_get_height (rc->progress->border_left) < height)
     {
       if (rc->progress->border_left)
 	gdk_pixbuf_unref (rc->progress->border_left);
@@ -575,7 +575,7 @@ void nimbus_init_progress (NimbusData* rc,
       rc->progress->border_left = replicate_rows (tmp_pb, 0,0, gdk_pixbuf_get_width (tmp_pb), height);
       gdk_pixbuf_unref (tmp_pb);
     }
-  if (rc->progress->border_right == NULL || gdk_pixbuf_get_width (rc->progress->border_right) < width)
+  if (rc->progress->border_right == NULL || gdk_pixbuf_get_height (rc->progress->border_right) < height)
     {
       if (rc->progress->border_right)
 	gdk_pixbuf_unref (rc->progress->border_right);
@@ -808,7 +808,7 @@ void nimbus_init_scrollbar (NimbusData* rc,
 
       if (rc->scroll_h[state]->bkg == NULL)
 	init_bkg = TRUE;
-      else if (gdk_pixbuf_get_height (rc->scroll_h[state]->bkg) < size)
+      else if (gdk_pixbuf_get_width (rc->scroll_h[state]->bkg) < size)
 	{
 	  init_bkg = TRUE;
 	  gdk_pixbuf_unref (rc->scroll_h[state]->bkg);
@@ -816,7 +816,7 @@ void nimbus_init_scrollbar (NimbusData* rc,
       
       if (rc->scroll_h[state]->slider_mid == NULL)
 	init_slider = TRUE;
-      else if (gdk_pixbuf_get_height (rc->scroll_h[state]->slider_mid) < size)
+      else if (gdk_pixbuf_get_width (rc->scroll_h[state]->slider_mid) < size)
 	{
 	  init_slider = TRUE;
 	  gdk_pixbuf_unref (rc->scroll_h[state]->slider_mid);
@@ -866,7 +866,7 @@ void nimbus_init_scrollbar (NimbusData* rc,
 
       if (rc->scroll_v[state]->bkg == NULL)
 	init_bkg = TRUE;
-      else if (gdk_pixbuf_get_width (rc->scroll_v[state]->bkg) < size)
+      else if (gdk_pixbuf_get_height (rc->scroll_v[state]->bkg) < size)
 	{
 	  init_bkg = TRUE;
 	  gdk_pixbuf_unref (rc->scroll_v[state]->bkg);
@@ -874,7 +874,7 @@ void nimbus_init_scrollbar (NimbusData* rc,
       
       if (rc->scroll_v[state]->slider_mid == NULL)
 	init_slider = TRUE;
-      else if (gdk_pixbuf_get_width (rc->scroll_v[state]->slider_mid) < size)
+      else if (gdk_pixbuf_get_height (rc->scroll_v[state]->slider_mid) < size)
 	{
 	  init_slider = TRUE;
 	  gdk_pixbuf_unref (rc->scroll_v[state]->slider_mid);
@@ -944,7 +944,7 @@ void nimbus_init_scale (NimbusData* rc,
     {
       if (rc->scale_h[state]->bkg_mid == NULL)
 	init_bkg = TRUE;
-      else if (gdk_pixbuf_get_width (rc->scale_h[state]->bkg_mid) <= size)
+      else if (gdk_pixbuf_get_width (rc->scale_h[state]->bkg_mid) < size)
 	{
 	  init_bkg = TRUE;
 	  gdk_pixbuf_unref (rc->scale_h[state]->bkg_mid);
@@ -972,7 +972,7 @@ void nimbus_init_scale (NimbusData* rc,
     {
       if (rc->scale_v[state]->bkg_mid == NULL)
 	init_bkg = TRUE;
-      else if (gdk_pixbuf_get_height (rc->scale_v[state]->bkg_mid) <= size)
+      else if (gdk_pixbuf_get_height (rc->scale_v[state]->bkg_mid) < size)
 	{
 	  init_bkg = TRUE;
 	  gdk_pixbuf_unref (rc->scale_v[state]->bkg_mid);
@@ -1042,8 +1042,10 @@ void nimbus_init_handle_bar (NimbusData* rc,
   if (!rc->handlebar[orientation])
     rc->handlebar[orientation] = g_new0 (NimbusHandlebar, 1);
   
-  if (rc->handlebar[orientation]->mid && 
-      gdk_pixbuf_get_height (rc->handlebar[orientation]->mid) == (size - 4))
+  if (rc->handlebar[orientation]->mid &&
+      (orientation == GTK_ORIENTATION_HORIZONTAL
+       ? gdk_pixbuf_get_width (rc->handlebar[orientation]->mid) == (size - 4)
+       : gdk_pixbuf_get_height (rc->handlebar[orientation]->mid) == (size - 4)))
     return;
   else
     {

@@ -344,6 +344,7 @@ draw_arrow (GtkStyle      *style,
 	   get_ancestor_of_type (widget, "GimpEnumComboBox"))
     {
       GList *tmp_list;
+      GList *head;
       int vsep_offset = 0;
       int allocation_x, allocation_width;
       GType researched_type = g_type_from_name ("GtkVSeparator");
@@ -351,6 +352,7 @@ draw_arrow (GtkStyle      *style,
       /* get the vseparator offset if it exists */
 
       tmp_list = gtk_container_get_children (GTK_CONTAINER (widget->parent));
+      head = tmp_list;
       while (tmp_list)
 	{
 	  GType w_type = G_TYPE_INVALID;
@@ -361,8 +363,7 @@ draw_arrow (GtkStyle      *style,
 	    }
 	  tmp_list = tmp_list->next;
 	}
-      if (tmp_list)
-	 g_list_free(tmp_list);
+      g_list_free (head);
 
       if (get_direction (widget) == GTK_TEXT_DIR_RTL)
 	{
@@ -1660,7 +1661,10 @@ draw_box (GtkStyle      *style,
 	       get_ancestor_of_type (widget, "GtkTreeView"))/* gaim cell_renderer_progress special case */
 	{
 	  GtkOrientation orientation = GTK_ORIENTATION_HORIZONTAL;
-	  GtkProgressBarOrientation p_orientation = gtk_progress_bar_get_orientation (GTK_PROGRESS_BAR (widget));
+	  GtkProgressBarOrientation p_orientation = GTK_PROGRESS_LEFT_TO_RIGHT; /*assuming horizontal by default */
+
+	  if (GTK_IS_PROGRESS_BAR (widget))
+	    p_orientation = gtk_progress_bar_get_orientation (GTK_PROGRESS_BAR (widget));
 
 	  if (p_orientation == GTK_PROGRESS_BOTTOM_TO_TOP ||
 	      p_orientation == GTK_PROGRESS_TOP_TO_BOTTOM)
